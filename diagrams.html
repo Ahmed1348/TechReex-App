@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>مخططات تحليل النظام - TechReex</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h1 {
+            color: #1E3A8A;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #3b82f6;
+            margin-top: 50px;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 10px;
+            width: 100%;
+            max-width: 1000px;
+            text-align: center;
+        }
+
+        .diagram-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            padding: 40px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+        }
+
+        .instruction {
+            background-color: #eff6ff;
+            color: #1e40af;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border-right: 5px solid #3b82f6;
+            margin-bottom: 30px;
+            font-weight: bold;
+            max-width: 1000px;
+            text-align: center;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                fontFamily: 'Cairo',
+                primaryColor: '#e2e8f0',
+                primaryTextColor: '#0f172a',
+                primaryBorderColor: '#333333',
+                lineColor: '#1E3A8A',
+                secondaryColor: '#eff6ff',
+                tertiaryColor: '#f1f5f9'
+            },
+            flowchart: {
+                curve: 'basis',
+                nodeSpacing: 50,
+                rankSpacing: 50
+            }
+        });
+    </script>
+</head>
+<body>
+
+    <h1>المخططات الهندسية لنظام TechReex</h1>
+    
+    <div class="instruction">
+        قم بتكبير الشاشة، ثم خذ "لقطة شاشة" (Screenshot) للمخططات بالأسفل وضعها مباشرة في الباوربوينت!
+    </div>
+
+    <h2>1. مخطط السياق (Context Diagram - Level 0)</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+            graph TD
+                %% Entities
+                HOSPITAL[/"المستشفى / مسؤول الأجهزة"\]
+                ENGINEER[/"المهندس / الشركة التقنية"\]
+                ADMIN[/"الإدارة / لوحة التحكم"\]
+
+                %% System
+                SYSTEM((("نظام TechReex\nلإدارة صيانة الأجهزة الطبية")))
+
+                %% Interactions Hospital -> System
+                HOSPITAL -- 1. بيانات التسجيل والأجهزة<br>2. طلبات الصيانة<br>3. التقييمات --> SYSTEM
+                SYSTEM -- 1. إشعارات حالة الطلب<br>2. تفاصيل المهندس --> HOSPITAL
+
+                %% Interactions Engineer -> System
+                ENGINEER -- 1. الوثائق والتخصصات<br>2. تحديثات الصيانة --> SYSTEM
+                SYSTEM -- 1. الطلبات الجديدة<br>2. التنبيهات --> ENGINEER
+
+                %% Interactions Admin -> System
+                ADMIN -- 1. قرارات التحقق<br>2. الرد على الدعم --> SYSTEM
+                SYSTEM -- 1. الإحصائيات<br>2. التذاكر المعلقة --> ADMIN
+
+                %% Layout styling
+                style SYSTEM fill:#1E3A8A,stroke:#fff,stroke-width:4px,color:#fff
+                style HOSPITAL fill:#e2e8f0,stroke:#333,stroke-width:2px,color:#000
+                style ENGINEER fill:#e2e8f0,stroke:#333,stroke-width:2px,color:#000
+                style ADMIN fill:#e2e8f0,stroke:#333,stroke-width:2px,color:#000
+        </div>
+    </div>
+
+    <h2>2. مخطط سير البيانات (DFD - Level 1)</h2>
+    <div class="diagram-container">
+        <div class="mermaid">
+            graph TD
+                %% External Entities
+                HOSP(/"المستشفى"\)
+                ENG(/"المهندس"\)
+                ADM(/"الإدارة"\)
+
+                %% Processes (Circles)
+                P1(("1. إدارة<br>المصادقة والتحقق"))
+                P2(("2. معالجة<br>طلبات الصيانة"))
+                P3(("3. محرك<br>المطابقة والإشعارات"))
+                P4(("4. لوحة<br>المراقبة والدعم"))
+
+                %% Data Stores (Open ends)
+                DB1[("D1: قاعدة بيانات المستخدمين")]
+                DB2[("D2: قاعدة بيانات الطلبات")]
+
+                %% Flow - Process 1 (Auth)
+                HOSP -- وثائق المستشفى --> P1
+                ENG -- شهادات التخصص --> P1
+                P1 -- طلبات معلقة --> ADM
+                ADM -- قبول/رفض --> P1
+                P1 -- تخزين بيانات المستخدم --> DB1
+
+                %% Flow - Process 2 (Requests)
+                HOSP -- إنشاء طلب صيانة --> P2
+                P2 -- حفظ الطلب --> DB2
+                ENG -- تحديث الحالة --> P2
+                P2 -- جلب بيانات الجهاز --> DB2
+
+                %% Flow - Process 3 (Matching & Notification)
+                DB2 -- طلب جديد --> P3
+                DB1 -- تخصصات المهندسين --> P3
+                P3 -- إشعار مطابقة --> ENG
+                P3 -- إشعار حالة الطلب --> HOSP
+
+                %% Flow - Process 4 (Admin Dashboard)
+                DB1 -- إحصائيات --> P4
+                DB2 -- إحصائيات --> P4
+                P4 -- عرض التقارير --> ADM
+
+                %% Styling
+                style P1 fill:#eff6ff,stroke:#1E3A8A,stroke-width:2px,color:#000
+                style P2 fill:#eff6ff,stroke:#1E3A8A,stroke-width:2px,color:#000
+                style P3 fill:#eff6ff,stroke:#1E3A8A,stroke-width:2px,color:#000
+                style P4 fill:#eff6ff,stroke:#1E3A8A,stroke-width:2px,color:#000
+                style DB1 fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#000
+                style DB2 fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#000
+                style HOSP fill:#fff,stroke:#333,stroke-width:2px
+                style ENG fill:#fff,stroke:#333,stroke-width:2px
+                style ADM fill:#fff,stroke:#333,stroke-width:2px
+        </div>
+    </div>
+
+</body>
+</html>

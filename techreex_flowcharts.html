@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مخططات TechReex التفصيلية</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'default',
+            securityLevel: 'loose',
+            fontFamily: 'Tajawal, Arial, sans-serif'
+        });
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        body {
+            background-color: #f8f9fa;
+            color: #212529;
+            font-family: 'Tajawal', Arial, sans-serif;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #0d6efd;
+            margin-bottom: 40px;
+        }
+        h2 {
+            color: #198754;
+            border-bottom: 2px solid #198754;
+            padding-bottom: 10px;
+            margin-top: 50px;
+        }
+        .card {
+            background: #ffffff;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        h3 {
+            color: #343a40;
+            margin-bottom: 20px;
+        }
+        .mermaid {
+            text-align: center;
+            background-color: #ffffff;
+            padding: 20px;
+        }
+        .print-btn {
+            display: block;
+            width: 200px;
+            margin: 0 auto 40px auto;
+            padding: 10px 20px;
+            background-color: #0d6efd;
+            color: white;
+            text-align: center;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: 'Tajawal', Arial, sans-serif;
+        }
+        .print-btn:hover {
+            background-color: #0b5ed7;
+        }
+        @media print {
+            body { background-color: white; padding: 0; }
+            .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+            .print-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>المخططات التفصيلية لصفحات تطبيق TechReex</h1>
+    <button class="print-btn" onclick="window.print()">طباعة / حفظ كـ PDF</button>
+
+    <h2>القسم الأول: شاشات المصادقة (Authentication)</h2>
+
+    <div class="card">
+        <h3>1. شاشة تسجيل الدخول (Login Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([فتح شاشة تسجيل الدخول]) --> Form[نموذج تسجيل الدخول]
+            Form --> InputEmail(إدخال البريد الإلكتروني)
+            Form --> InputPass(إدخال كلمة المرور)
+            InputEmail & InputPass --> SubmitBtn[ضغط زر الدخول]
+            SubmitBtn --> Validation{التحقق من صحة البيانات}
+            Validation -->|بيانات غير مكتملة| ShowError[إظهار رسالة خطأ]
+            Validation -->|بيانات صحيحة| AuthReq(التحقق عبر Firebase Auth)
+            AuthReq -->|فشل| ShowAuthError[رسالة خطأ في المصادقة]
+            AuthReq -->|نجاح| CheckRole{فحص نوع الحساب والحالة}
+            CheckRole -->|قيد المراجعة| NavPending[الانتقال لشاشة الانتظار]
+            CheckRole -->|مستشفى| NavHosp[الانتقال للرئيسية - مستشفى]
+            CheckRole -->|مهندس| NavEng[الانتقال للرئيسية - مهندس]
+            CheckRole -->|إدارة| NavAdmin[الانتقال للرئيسية - إدارة]
+            Start --> ForgotBtn[زر نسيان كلمة المرور] --> NavForgot[الانتقال لاستعادة الكلمة]
+            Start --> SignupBtn[زر إنشاء حساب] --> NavSignup[الانتقال لاختيار نوع الحساب]
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>2. شاشة تسجيل المستشفى (Hospital Signup Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([فتح شاشة التسجيل كمستشفى]) --> Form[نموذج بيانات المستشفى]
+            Form --> BasicInfo(إدخال اسم المستشفى والبريد وكلمة المرور)
+            Form --> LocationInfo(تحديد الموقع الجغرافي - Maps)
+            Form --> DocsInfo(رفع الوثائق والتراخيص)
+            BasicInfo & LocationInfo & DocsInfo --> SubmitBtn[ضغط زر إنشاء حساب]
+            SubmitBtn --> Validation{التحقق من البيانات}
+            Validation -->|خطأ| ShowError[إبراز الحقول المطلوبة]
+            Validation -->|صحيح| FirebaseCreate(إنشاء حساب Firebase)
+            FirebaseCreate --> FirestoreSave(حفظ البيانات في Firestore)
+            FirestoreSave --> NavTerms[الانتقال لشاشة الشروط والأحكام]
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>3. شاشة تسجيل المهندس (Engineer Signup Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([فتح شاشة التسجيل كمهندس]) --> Form[نموذج بيانات المهندس]
+            Form --> BasicInfo(إدخال الاسم، الهاتف، البريد، كلمة المرور)
+            Form --> Specialization(اختيار التخصصات والأجهزة)
+            Form --> Verification(التقاط سيلفي ورفع الهوية الوطنية)
+            BasicInfo & Specialization & Verification --> SubmitBtn[ضغط زر إنشاء حساب]
+            SubmitBtn --> Validation{التحقق من اكتمال البيانات}
+            Validation -->|خطأ| ShowError[إبراز الحقول المفقودة]
+            Validation -->|صحيح| FirebaseCreate(إنشاء الحساب ورفع الصور لـ Storage)
+            FirebaseCreate --> SaveData(حفظ في قاعدة البيانات)
+            SaveData --> NavTerms[الانتقال لشاشة الشروط والأحكام]
+        </div>
+    </div>
+
+    <h2>القسم الثاني: شاشات المستشفى (Hospital Dashboard)</h2>
+
+    <div class="card">
+        <h3>4. الشاشة الرئيسية للمستشفى (Hospital Main Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([الشاشة الرئيسية]) --> BottomNav{شريط التنقل السفلي}
+            BottomNav --> TabHome[تبويب الرئيسية]
+            BottomNav --> TabDevices[تبويب الأجهزة]
+            BottomNav --> TabProfile[تبويب الملف الشخصي]
+            TabHome --> Stats(عرض الإحصائيات: طلبات نشطة، مكتملة)
+            TabHome --> QuickActions(أزرار الإجراءات السريعة)
+            QuickActions --> AddReqBtn[إنشاء طلب صيانة]
+            QuickActions --> AIChatBtn[التحدث مع المساعد الذكي]
+            Start --> TopBar(الشريط العلوي)
+            TopBar --> SearchBtn[أيقونة البحث] --> NavSearch[شاشة البحث الشامل]
+            TopBar --> NotifBtn[أيقونة الإشعارات] --> NavNotif[شاشة الإشعارات]
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>5. شاشة إضافة جهاز جديد (Add Device Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([فتح شاشة إضافة جهاز]) --> InputForm[نموذج بيانات الجهاز]
+            InputForm --> DeviceName(اسم الجهاز)
+            InputForm --> DeviceModel(الموديل والرقم التسلسلي)
+            InputForm --> DeviceCategory(اختيار التصنيف/القسم)
+            InputForm --> DeviceImage(رفع صورة الجهاز)
+            InputForm --> SubmitBtn[حفظ الجهاز]
+            SubmitBtn --> Validation{التحقق}
+            Validation -->|بيانات ناقصة| ShowError[تنبيه الحقول الإجبارية]
+            Validation -->|سليمة| SaveFirestore(إضافة الجهاز في Firestore)
+            SaveFirestore --> SuccessMsg[رسالة نجاح والعودة للرئيسية]
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>6. شاشة تفاصيل وعروض الطلب (Request Offers Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([فتح شاشة عروض الطلب]) --> FetchData(جلب بيانات الطلب والعروض من DB)
+            FetchData --> DisplayReq(عرض تفاصيل المشكلة والجهاز)
+            FetchData --> DisplayOffers{هل يوجد عروض؟}
+            DisplayOffers -->|لا يوجد| ShowEmpty[عرض رسالة بانتظار العروض]
+            DisplayOffers -->|يوجد| ListOffers[عرض قائمة المهندسين المتقدمين]
+            ListOffers --> EngineerCard[بطاقة المهندس: تقييم، سعر، وقت]
+            EngineerCard --> AcceptBtn[زر قبول العرض]
+            EngineerCard --> ChatBtn[زر مراسلة المهندس]
+            AcceptBtn --> ConfirmModal{تأكيد القبول والدفع}
+            ConfirmModal -->|موافق| UpdateReq(تحديث حالة الطلب إلى قيد التنفيذ)
+            UpdateReq --> NotifyEng(إرسال إشعار للمهندس)
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>7. شاشة إضافة مستخدم فرعي (Add User Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([فتح شاشة إضافة موظف]) --> Form[نموذج بيانات الموظف]
+            Form --> BasicInfo(الاسم والبريد الإلكتروني)
+            Form --> SelectRole{اختيار الصلاحية}
+            SelectRole --> RoleUser(مستخدم جهاز - يرفع طلبات فقط)
+            SelectRole --> RoleEng(مهندس داخلي - ينفذ مهام داخلية)
+            Form --> SubmitBtn[إرسال الدعوة]
+            SubmitBtn --> GenPass(توليد كلمة مرور عشوائية)
+            GenPass --> CreateAuth(إنشاء حساب فرعي)
+            CreateAuth --> SaveDB(ربط الموظف بالمستشفى في DB)
+            SaveDB --> SendEmail(إرسال بيانات الدخول لبريد الموظف)
+        </div>
+    </div>
+
+    <h2>القسم الثالث: شاشات المهندس (Engineer Dashboard)</h2>
+
+    <div class="card">
+        <h3>8. الشاشة الرئيسية للمهندس (Engineer Main Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([الشاشة الرئيسية]) --> LocationCheck(التحقق من إذن الموقع Location)
+            LocationCheck --> CheckStatus{فحص حالة المهندس}
+            CheckStatus -->|غير متاح| OfflineView[عرض رسالة المهندس غير متاح]
+            CheckStatus -->|متاح| FetchRequests(البحث عن طلبات مطابقة لتخصصه)
+            FetchRequests --> ListRequests[عرض قائمة الطلبات المتاحة]
+            ListRequests --> ReqCard[بطاقة الطلب]
+            ReqCard --> ViewDetailsBtn[زر عرض التفاصيل] --> NavReqDetails[الانتقال لشاشة تفاصيل الطلب]
+            Start --> ToggleStatus[زر تغيير الحالة متاح/غير متاح]
+            ToggleStatus --> UpdateDB(تحديث حالة التوفر في DB)
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>9. شاشة تفاصيل الطلب (Request Details Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([فتح شاشة تفاصيل الطلب]) --> ViewDetails(عرض وصف العطل وموقع المستشفى)
+            Start --> CheckReqState{حالة الطلب بالنسبة للمهندس}
+            CheckReqState -->|جديد| ProvideOfferForm[نموذج تقديم عرض]
+            ProvideOfferForm --> InputPrice(إدخال التكلفة التقديرية)
+            ProvideOfferForm --> SubmitOffer[إرسال العرض] --> SaveOffer(حفظ العرض بانتظار رد المستشفى)
+            CheckReqState -->|قيد التنفيذ من قبله| ActiveActions[إجراءات الطلب النشط]
+            ActiveActions --> StartTripBtn[بدء الرحلة] --> NavLiveTracking[شاشة التتبع]
+            ActiveActions --> UpdateStatusBtn[تحديث الحالة] --> NavUpdateStatus[شاشة تحديث حالة الصيانة]
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>10. شاشة تحديث حالة الصيانة (Update Status Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([فتح شاشة تحديث الحالة]) --> CurrentStatus(عرض الحالة الحالية)
+            Start --> SelectNewStatus{اختيار الحالة الجديدة}
+            SelectNewStatus --> StateArrived(تم الوصول)
+            SelectNewStatus --> StateWorking(جاري العمل)
+            SelectNewStatus --> StateWaitingParts(بانتظار قطع غيار)
+            SelectNewStatus --> StateDone(تم الإنجاز)
+            SelectNewStatus --> AddNote(إضافة ملاحظة فنية - اختياري)
+            AddNote --> UpdateBtn[حفظ التحديث]
+            UpdateBtn --> SaveDB(تحديث Firestore)
+            SaveDB --> NotifyHosp(إرسال إشعار للمستشفى)
+        </div>
+    </div>
+
+    <h2>القسم الرابع: شاشات الإدارة (Admin Dashboard)</h2>
+
+    <div class="card">
+        <h3>11. الشاشة الرئيسية للإدارة (Admin Main Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([لوحة الإدارة الرئيسية]) --> DashboardStats(عرض الإحصائيات العامة)
+            DashboardStats --> UsersCount(عدد المستخدمين)
+            DashboardStats --> ReqsCount(الطلبات الناجحة)
+            DashboardStats --> RevCount(الأرباح)
+            Start --> SidebarNavigation{القائمة الجانبية}
+            SidebarNavigation --> NavHospReview[طلبات المستشفيات المعلقة]
+            SidebarNavigation --> NavEngReview[طلبات المهندسين المعلقة]
+            SidebarNavigation --> NavEmps[إدارة الموظفين]
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>12. شاشة مراجعة المهندس (Review Engineer Screen)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([فتح شاشة مراجعة مهندس]) --> FetchData(جلب بيانات المهندس المعلقة)
+            FetchData --> ViewIdentity(عرض الهوية وصورة السيلفي للتحقق)
+            FetchData --> ViewCerts(عرض الشهادات الأكاديمية)
+            ViewIdentity & ViewCerts --> ActionDecision{قرار الإدارة}
+            ActionDecision -->|قبول| ApproveBtn[زر اعتماد]
+            ApproveBtn --> UpdateDB(تغيير حالة الحساب إلى Active)
+            UpdateDB --> SendSMS(إرسال SMS للمهندس بتفعيل حسابه)
+            ActionDecision -->|رفض| RejectBtn[زر رفض]
+            RejectBtn --> InputReason(إدخال سبب الرفض)
+            InputReason --> SaveReject(تغيير الحالة إلى Rejected)
+            SaveReject --> EmailEng(إرسال إيميل بسبب الرفض)
+        </div>
+    </div>
+
+    <h2>القسم الخامس: شاشات الأدوار الفرعية (Sub-Roles)</h2>
+
+    <div class="card">
+        <h3>13. شاشة إنشاء طلب من مستخدم الجهاز (User Create Request)</h3>
+        <div class="mermaid">
+        graph TD
+            Start([شاشة مستخدم الجهاز الفرعي]) --> ScanQR[زر مسح باركود الجهاز]
+            ScanQR --> Camera(فتح الكاميرا)
+            Camera -->|قراءة الباركود| FetchDevice(جلب تفاصيل الجهاز المرتبط)
+            FetchDevice --> CreateIssueForm[نموذج الإبلاغ عن عطل]
+            CreateIssueForm --> IssueDesc(كتابة وصف العطل)
+            CreateIssueForm --> IssuePhoto(إرفاق صورة للمشكلة)
+            CreateIssueForm --> SubmitIssue[إرسال البلاغ]
+            SubmitIssue --> SaveDB(حفظ في قاعدة البيانات كطلب داخلي)
+            SaveDB --> NotifyManager(إشعار مدير المستشفى للموافقة)
+        </div>
+    </div>
+
+</body>
+</html>

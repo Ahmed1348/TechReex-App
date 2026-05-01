@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "710574550646",
+    "project_id": "teechrex-med-app-9923",
+    "storage_bucket": "teechrex-med-app-9923.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:710574550646:android:b9d4135be76eab69883957",
+        "android_client_info": {
+          "package_name": "com.example.teechrex"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDz3WAsfkm1DfKQ3Nq70DPN1if0UXjyjj8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
